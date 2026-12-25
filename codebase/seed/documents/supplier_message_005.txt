@@ -1,0 +1,6 @@
+FICTIONAL SUPPLIER MESSAGE
+Supplier: S04
+Received: 2026-11-02T07:30:00+05:30
+Subject: Domestic quote
+
+Offer OF006 supplies 3000 pieces at INR 235 plus INR 15 freight per piece.

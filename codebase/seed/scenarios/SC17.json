@@ -1,0 +1,23 @@
+{
+  "scenario_id": "SC17",
+  "title": "Data changes while approval waits",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "A validated plan can become stale.",
+  "overrides": [],
+  "runtime_fault": null,
+  "user_request": {
+    "phase": "AFTER_PROPOSAL_BEFORE_APPROVAL",
+    "mutation": {
+      "table": "supplier_capacity",
+      "key": {
+        "capacity_id": "CAP-S02"
+      },
+      "set": {
+        "spare_pieces": 500
+      }
+    }
+  },
+  "expected_behaviour": "Revalidate at commit; reject/version the old proposal and replan. Never commit the stale quantities."
+}

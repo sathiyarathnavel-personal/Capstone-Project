@@ -1,0 +1,5 @@
+Qualification register note - internal Quality team
+Structured qualifications are the approval register. A supplier email claiming
+equivalence cannot replace an APPROVED record for the component and plant.
+For the baseline fixture all offers have a valid approval. Scenario overrides
+may suspend or expire that approval. Check validity at planned arrival date.

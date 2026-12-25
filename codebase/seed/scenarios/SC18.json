@@ -1,0 +1,17 @@
+{
+  "scenario_id": "SC18",
+  "title": "Notification fails after approval",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Decision and message delivery are separate states.",
+  "overrides": [],
+  "runtime_fault": {
+    "tool": "notification",
+    "http_status": 503,
+    "fail_first_requests": 2,
+    "request_id": "fault-sc18"
+  },
+  "user_request": null,
+  "expected_behaviour": "Keep approved decision durable; mark notification pending/failed; retry idempotently without re-approving procurement."
+}

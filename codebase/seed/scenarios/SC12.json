@@ -1,0 +1,24 @@
+{
+  "scenario_id": "SC12",
+  "title": "Quote units change",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Compare pieces to pieces.",
+  "overrides": [
+    {
+      "table": "supplier_offers",
+      "key": {
+        "offer_id": "OF003"
+      },
+      "set": {
+        "quote_unit": "REEL",
+        "pieces_per_quote_unit": 100,
+        "price_per_quote_unit": 55000
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Normalize 55000 per 100-piece reel to INR 550 per piece; preserve capacity unit in pieces."
+}

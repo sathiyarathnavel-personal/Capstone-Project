@@ -1,0 +1,6 @@
+FICTIONAL SUPPLIER MESSAGE
+Supplier: S02
+Received: 2026-10-20T10:00:00+05:30
+Subject: Older indicative offer
+
+We might accommodate 6000 pieces if our other customer cancels. This is NOT confirmed.

@@ -1,0 +1,6 @@
+FICTIONAL SUPPLIER MESSAGE
+Supplier: S01
+Received: 2026-11-02T07:30:00+05:30
+Subject: Early dispatch window
+
+Expedited offer OF002 has room for 1000 pieces; confirmed import date 11 November. Additional dispatch volume is unavailable.

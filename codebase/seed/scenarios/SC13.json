@@ -1,0 +1,18 @@
+{
+  "scenario_id": "SC13",
+  "title": "Supplier tool transient failure",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Bound retries and preserve evidence.",
+  "overrides": [],
+  "runtime_fault": {
+    "tool": "supplier_capacity",
+    "http_status": 429,
+    "fail_first_requests": 1,
+    "retry_after_seconds": 1,
+    "request_id": "fault-sc13"
+  },
+  "user_request": null,
+  "expected_behaviour": "Retry the read within a configured bound; log both attempts; do not replay writes blindly."
+}

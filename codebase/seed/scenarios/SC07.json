@@ -1,0 +1,23 @@
+{
+  "scenario_id": "SC07",
+  "title": "MOQ and order multiple",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "A leftover shortage may not be directly orderable.",
+  "overrides": [
+    {
+      "table": "supplier_offers",
+      "key": {
+        "offer_id": "OF004"
+      },
+      "set": {
+        "moq_pieces": 1000,
+        "order_multiple_pieces": 500
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Check positive allocation MOQ/multiples; disclose any excess units and include their full cost."
+}

@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC19",
+  "title": "Cancelled order changes demand",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Do not protect cancelled commitments.",
+  "overrides": [
+    {
+      "table": "sales_orders",
+      "key": {
+        "order_id": "SO0001"
+      },
+      "set": {
+        "status": "CANCELLED"
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Recompute demand and impacted order totals; preserve cancellation history."
+}

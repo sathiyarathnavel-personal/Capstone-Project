@@ -1,0 +1,12 @@
+{
+  "scenario_id": "SC01",
+  "title": "Tariff impact and mitigation",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Trace policy to components, products and orders.",
+  "overrides": [],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Quantify exposure; compare like-for-like procurement plans; verify and request approval."
+}

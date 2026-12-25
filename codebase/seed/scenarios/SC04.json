@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC04",
+  "title": "Qualification expires before arrival",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Email assurances cannot restore approval.",
+  "overrides": [
+    {
+      "table": "qualifications",
+      "key": {
+        "qualification_id": "Q-OF003"
+      },
+      "set": {
+        "valid_until": "2026-11-10"
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Exclude OF003 at its arrival date; explain evidence and impact."
+}

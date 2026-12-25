@@ -1,0 +1,66 @@
+{
+ "note": "users shown by role alias; no emails or tokens stored",
+ "all_passed": true,
+ "steps": [
+  {
+   "step": "app runs on Supabase database and auth",
+   "result": "PASS",
+   "detail": "SUPABASE_POSTGRES / supabase",
+   "at": "2026-12-21T18:44:06+00:00"
+  },
+  {
+   "step": "login analyst",
+   "result": "PASS",
+   "detail": "HTTP 200, role from token: analyst",
+   "at": "2026-12-21T18:44:10+00:00"
+  },
+  {
+   "step": "login approver",
+   "result": "PASS",
+   "detail": "HTTP 200, role from token: approver",
+   "at": "2026-12-21T18:44:12+00:00"
+  },
+  {
+   "step": "login viewer",
+   "result": "PASS",
+   "detail": "HTTP 200, role from token: viewer",
+   "at": "2026-12-21T18:44:13+00:00"
+  },
+  {
+   "step": "viewer cannot propose",
+   "result": "PASS",
+   "detail": "",
+   "at": "2026-12-21T18:44:14+00:00"
+  },
+  {
+   "step": "analyst proposes a validated plan",
+   "result": "PASS",
+   "detail": "v1 cost 4,373,000 in 4s",
+   "at": "2026-12-21T18:44:18+00:00"
+  },
+  {
+   "step": "analyst cannot approve",
+   "result": "PASS",
+   "detail": "",
+   "at": "2026-12-21T18:44:20+00:00"
+  },
+  {
+   "step": "viewer cannot approve",
+   "result": "PASS",
+   "detail": "",
+   "at": "2026-12-21T18:44:21+00:00"
+  },
+  {
+   "step": "approver approves",
+   "result": "PASS",
+   "detail": "HTTP 200 in 6s",
+   "at": "2026-12-21T18:44:27+00:00"
+  },
+  {
+   "step": "decision persists after app restart",
+   "result": "PASS",
+   "detail": "plan 2c023dbff85d4ac5 APPROVED decided_at 2026-12-21T18:44:24+00:00",
+   "at": "2026-12-21T18:44:35+00:00"
+  }
+ ]
+}

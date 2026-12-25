@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC11",
+  "title": "Currency lacks valid FX",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "A number without a currency is not a cost.",
+  "overrides": [
+    {
+      "table": "supplier_offers",
+      "key": {
+        "offer_id": "OF003"
+      },
+      "set": {
+        "currency": "EUR"
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Block cost comparison for this offer until an authorized valid EUR/INR rate is available."
+}

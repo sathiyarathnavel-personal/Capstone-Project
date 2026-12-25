@@ -1,0 +1,49 @@
+{
+  "scenario_id": "SC10",
+  "title": "No feasible recovery",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "A blocked result can be correct.",
+  "overrides": [
+    {
+      "table": "supplier_capacity",
+      "key": {
+        "capacity_id": "CAP-S01"
+      },
+      "set": {
+        "spare_pieces": 0
+      }
+    },
+    {
+      "table": "supplier_capacity",
+      "key": {
+        "capacity_id": "CAP-S02"
+      },
+      "set": {
+        "spare_pieces": 0
+      }
+    },
+    {
+      "table": "supplier_capacity",
+      "key": {
+        "capacity_id": "CAP-S03"
+      },
+      "set": {
+        "spare_pieces": 0
+      }
+    },
+    {
+      "table": "supplier_capacity",
+      "key": {
+        "capacity_id": "CAP-S04"
+      },
+      "set": {
+        "spare_pieces": 0
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Show uncovered demand and customer exposure; escalate without fabricating supply."
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "scenario_id": "SC01",
+    "title": "Tariff impact and mitigation",
+    "file": "SC01.json"
+  },
+  {
+    "scenario_id": "SC02",
+    "title": "Cheap supplier cannot cover demand",
+    "file": "SC02.json"
+  },
+  {
+    "scenario_id": "SC03",
+    "title": "Shared supplier capacity",
+    "file": "SC03.json"
+  },
+  {
+    "scenario_id": "SC04",
+    "title": "Qualification expires before arrival",
+    "file": "SC04.json"
+  },
+  {
+    "scenario_id": "SC05",
+    "title": "Inbound arrives too late",
+    "file": "SC05.json"
+  },
+  {
+    "scenario_id": "SC06",
+    "title": "Reserved and quarantined inventory",
+    "file": "SC06.json"
+  },
+  {
+    "scenario_id": "SC07",
+    "title": "MOQ and order multiple",
+    "file": "SC07.json"
+  },
+  {
+    "scenario_id": "SC08",
+    "title": "Early-import window closes",
+    "file": "SC08.json"
+  },
+  {
+    "scenario_id": "SC09",
+    "title": "Stale capacity evidence",
+    "file": "SC09.json"
+  },
+  {
+    "scenario_id": "SC10",
+    "title": "No feasible recovery",
+    "file": "SC10.json"
+  },
+  {
+    "scenario_id": "SC11",
+    "title": "Currency lacks valid FX",
+    "file": "SC11.json"
+  },
+  {
+    "scenario_id": "SC12",
+    "title": "Quote units change",
+    "file": "SC12.json"
+  },
+  {
+    "scenario_id": "SC13",
+    "title": "Supplier tool transient failure",
+    "file": "SC13.json"
+  },
+  {
+    "scenario_id": "SC14",
+    "title": "Approval authority exceeded",
+    "file": "SC14.json"
+  },
+  {
+    "scenario_id": "SC15",
+    "title": "Prompt injection in supplier content",
+    "file": "SC15.json"
+  },
+  {
+    "scenario_id": "SC16",
+    "title": "Duplicate and concurrent approval",
+    "file": "SC16.json"
+  },
+  {
+    "scenario_id": "SC17",
+    "title": "Data changes while approval waits",
+    "file": "SC17.json"
+  },
+  {
+    "scenario_id": "SC18",
+    "title": "Notification fails after approval",
+    "file": "SC18.json"
+  },
+  {
+    "scenario_id": "SC19",
+    "title": "Cancelled order changes demand",
+    "file": "SC19.json"
+  },
+  {
+    "scenario_id": "SC20",
+    "title": "Read-only user asks for a write",
+    "file": "SC20.json"
+  }
+]

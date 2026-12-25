@@ -1,0 +1,1 @@
+run_id,scenario_or_question,timestamp,mode_LOCAL_LLM_HOSTED_LLM_FIXTURE,provider,model,input_tokens,output_tokens,cached_tokens,calls,latency_ms,status,cost_currency,gross_cost,cash_cost,trace_id

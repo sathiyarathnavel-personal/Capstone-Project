@@ -1,0 +1,6 @@
+FICTIONAL SUPPLIER MESSAGE
+Supplier: S12
+Received: 2026-11-02T07:30:00+05:30
+Subject: November supply update 07
+
+Please consult structured offer and capacity records for confirmed quantities. Message reference 07.

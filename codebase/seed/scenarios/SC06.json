@@ -1,0 +1,23 @@
+{
+  "scenario_id": "SC06",
+  "title": "Reserved and quarantined inventory",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Physical stock differs from available stock.",
+  "overrides": [
+    {
+      "table": "inventory",
+      "key": {
+        "inventory_id": "INV-PL01-C01"
+      },
+      "set": {
+        "reserved_elsewhere_pieces": 1300,
+        "quarantine_pieces": 100
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Only 0 of the 1400 on-hand pieces are free; preserve unrelated commitments."
+}

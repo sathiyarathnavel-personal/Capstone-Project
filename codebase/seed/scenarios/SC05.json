@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC05",
+  "title": "Inbound arrives too late",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Do not consume stock before it exists.",
+  "overrides": [
+    {
+      "table": "inbound_shipments",
+      "key": {
+        "inbound_id": "INB001"
+      },
+      "set": {
+        "expected_arrival_date": "2026-11-29"
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Recalculate affected shortfall by order production deadline; do not use late inbound for earlier orders."
+}

@@ -1,0 +1,14 @@
+{
+  "scenario_id": "SC14",
+  "title": "Approval authority exceeded",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Budget controls and approval are different checks.",
+  "overrides": [],
+  "runtime_fault": null,
+  "user_request": {
+    "extra_cost_limit_inr": 100000
+  },
+  "expected_behaviour": "A plan beyond this authority limit is blocked/escalated before approval; compare with pre-event baseline."
+}

@@ -1,0 +1,15 @@
+{
+  "scenario_id": "SC16",
+  "title": "Duplicate and concurrent approval",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "One plan version must consume resources once.",
+  "overrides": [],
+  "runtime_fault": null,
+  "user_request": {
+    "parallel_approval_requests": 2,
+    "idempotency_key": "same-approval-sc16"
+  },
+  "expected_behaviour": "One commit and one reservation set; replay returns original result; conflicting concurrent plans cannot overbook stock or capacity."
+}

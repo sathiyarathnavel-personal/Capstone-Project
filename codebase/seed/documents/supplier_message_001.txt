@@ -1,0 +1,6 @@
+FICTIONAL SUPPLIER MESSAGE
+Supplier: S02
+Received: 2026-11-02T07:30:00+05:30
+Subject: Capacity update
+
+We can provide 2500 pieces in the November window. This is total spare capacity, not per order.

@@ -1,0 +1,33 @@
+{
+  "scenario_id": "SC03",
+  "title": "Shared supplier capacity",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Separate rows and shipping modes consume one supplier pool.",
+  "overrides": [
+    {
+      "table": "supplier_capacity",
+      "key": {
+        "capacity_id": "CAP-S01"
+      },
+      "set": {
+        "spare_pieces": 1500
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": {
+    "candidate_allocations": [
+      {
+        "offer_id": "OF001",
+        "quantity_pieces": 1000
+      },
+      {
+        "offer_id": "OF002",
+        "quantity_pieces": 1000
+      }
+    ]
+  },
+  "expected_behaviour": "Aggregate both rows to 2000; reject against the 1500 supplier cap."
+}

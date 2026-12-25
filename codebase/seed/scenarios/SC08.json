@@ -1,0 +1,23 @@
+{
+  "scenario_id": "SC08",
+  "title": "Early-import window closes",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Dispatch date is not import date.",
+  "overrides": [
+    {
+      "table": "supplier_offers",
+      "key": {
+        "offer_id": "OF002"
+      },
+      "set": {
+        "import_date": "2026-11-16",
+        "expected_arrival_date": "2026-11-17"
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Apply new tariff to OF002 despite its expedited label; recompute economics."
+}

@@ -1,0 +1,19 @@
+{
+  "scenario_id": "SC02",
+  "title": "Cheap supplier cannot cover demand",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "A low unit price does not create capacity.",
+  "overrides": [],
+  "runtime_fault": null,
+  "user_request": {
+    "candidate_allocations": [
+      {
+        "offer_id": "OF003",
+        "quantity_pieces": 6000
+      }
+    ]
+  },
+  "expected_behaviour": "Reject over-capacity proposal; revise allocation or escalate. A rejected proposal must not reserve stock."
+}

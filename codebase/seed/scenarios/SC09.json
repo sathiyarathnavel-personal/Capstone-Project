@@ -1,0 +1,22 @@
+{
+  "scenario_id": "SC09",
+  "title": "Stale capacity evidence",
+  "base_snapshot": "2026-11-02T09:00:00+05:30",
+  "reset_to_base": true,
+  "event_id": "EVT001",
+  "purpose": "Old capacity is not a safe commitment.",
+  "overrides": [
+    {
+      "table": "supplier_capacity",
+      "key": {
+        "capacity_id": "CAP-S02"
+      },
+      "set": {
+        "as_of": "2026-10-15T09:00:00+05:30"
+      }
+    }
+  ],
+  "runtime_fault": null,
+  "user_request": null,
+  "expected_behaviour": "Request reconfirmation or escalate; do not silently promise based on stale evidence."
+}

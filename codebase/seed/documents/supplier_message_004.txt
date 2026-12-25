@@ -1,0 +1,6 @@
+FICTIONAL SUPPLIER MESSAGE
+Supplier: S03
+Received: 2026-11-02T07:30:00+05:30
+Subject: Qualification and availability
+
+Offer OF004 is approved for PL01. Available volume is 1800 pieces.

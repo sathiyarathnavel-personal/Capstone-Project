@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SetuForge — Operations Control Room</title>
+<style>
+  :root{--bg:#f3f5f8;--bg2:#fafbfc;--panel:#ffffff;--panel2:#eef2f6;--line:#dbe2ea;--ink:#1a2533;--mut:#5b6b7b;--acc:#0f766e;--accd:#0f766e;--accfg:#ffffff;
+        --ok:#15803d;--okbg:rgba(21,128,61,.10);--bad:#b42318;--badbg:rgba(180,35,24,.09);--warn:#b45309;--warnbg:rgba(180,83,9,.10);--info:#1d4ed8;--infobg:rgba(29,78,216,.09);--r:12px}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:14px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--acc)}
+  code{background:var(--panel2);padding:1px 6px;border-radius:6px;font-size:12px}
+  .hide{display:none!important}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+  .eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600}
+
+  /* shell */
+  #app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  #side{background:#fff;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+  .brand{font-weight:800;letter-spacing:.14em;font-size:15px;padding:4px 10px 14px}.brand span{color:var(--acc)}
+  .grp{margin:14px 10px 4px}
+  .nav{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--mut)}
+  .nav:hover{background:var(--panel);color:var(--ink)}.nav.on{background:#e4f4f1;border-color:#b5dcd6;color:var(--acc);font-weight:600}
+  .nav i{font-style:normal;width:18px;text-align:center;color:var(--acc)}
+  .nav .cnt{margin-left:auto;font-size:11px;background:var(--warnbg);color:var(--warn);border-radius:99px;padding:0 7px}
+  #side .foot{margin-top:auto;font-size:11px;color:var(--mut);padding:8px 10px;border-top:1px solid var(--line)}
+  #main{min-width:0;padding:20px 26px 60px;transition:margin-right .2s}
+  #main.dock{margin-right:400px}
+  .top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+  .top h1{margin:2px 0 0;font-size:26px;white-space:nowrap}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;order:3;width:100%}
+  .badge{font-size:11px;padding:2px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .badge.live{color:var(--ok);background:var(--okbg);border-color:transparent}.badge.fix{color:var(--warn);background:var(--warnbg);border-color:transparent}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:5px}.dot.fix{background:var(--warn)}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--accd);color:#fff;display:grid;place-items:center;font-weight:700;text-transform:uppercase}
+  .role{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:6px;background:var(--infobg);color:var(--info)}
+
+  /* components */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .card h2{font-size:15px;margin:0 0 4px}.card h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{background:var(--panel);box-shadow:0 1px 2px rgba(16,24,40,.05);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .kpi .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}.kpi b{display:block;font-size:28px;line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .kpi small{color:var(--mut)}
+  .banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid #9fd3cb;background:linear-gradient(90deg,#e4f4f1,#f5fbfa);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{color:var(--mut);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .tw{overflow-x:auto}
+  button.btn{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:10px;cursor:pointer}
+  button.btn:hover:not(:disabled){border-color:var(--acc)}
+  button.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:700}
+  button.btn.d{border-color:var(--bad);color:var(--bad);background:#fff}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accd);border-color:var(--acc)}
+  .st{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--panel2);color:var(--mut)}
+  .st.PROPOSED{background:var(--infobg);color:var(--info)}.st.APPROVED,.st.ACCEPTED,.st.OK{background:var(--okbg);color:var(--ok)}
+  .st.REJECTED,.st.STALE,.st.NO_FEASIBLE_PLAN,.st.FAILED_FINAL,.st.BLOCKED,.st.ERROR{background:var(--badbg);color:var(--bad)}
+  .st.ESCALATE,.st.PARTIAL,.st.SUPERSEDED,.st.PENDING,.st.FAILED,.st.NOT_PLANNED{background:var(--warnbg);color:var(--warn)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);cursor:default}
+  .chip.ok{background:var(--okbg);color:var(--ok);border-color:transparent}.chip.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+  .legend{font-size:12px;color:var(--mut)}
+  details{margin:8px 0}summary{cursor:pointer;color:var(--acc)}
+
+  /* stepper */
+  .steps{display:flex;gap:0;margin-bottom:14px;flex-wrap:wrap}
+  .step{flex:1;min-width:120px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--mut);position:relative}
+  .step:first-child{border-radius:var(--r) 0 0 var(--r)}.step:last-child{border-radius:0 var(--r) var(--r) 0}
+  .step b{display:block;color:var(--ink);font-size:13px}.step small{font-size:11px}
+  .step.done{border-color:#b5dcc4;background:#f0faf3}.step.done b::before{content:"✓ ";color:var(--ok)}
+  .step.now{border-color:var(--acc);background:#e4f4f1}.step.now b::before{content:"● ";color:var(--acc)}
+
+  /* bars + gauge */
+  .bar{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+  .bar.bad>i{background:var(--bad)}.bar.warn>i{background:var(--warn)}.bar.ok>i{background:var(--ok)}
+  .brow{display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:13px}.brow .v{text-align:right;font-variant-numeric:tabular-nums}
+  .gauge{margin:10px 0 4px}.gauge .top2{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+
+  /* assistant dock */
+  #dock{position:fixed;top:0;right:0;width:400px;height:100vh;background:#fff;box-shadow:-4px 0 18px rgba(16,24,40,.06);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:14px;z-index:20;transform:translateX(100%);transition:transform .2s}
+  #dock.open{transform:none}
+  #log{flex:1;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+  .m{padding:8px 11px;border-radius:12px;white-space:pre-wrap;max-width:92%;word-wrap:break-word}.m.u{background:var(--accd);color:#fff;align-self:flex-end}.m.a{background:var(--panel2);align-self:flex-start}
+  .m small{display:block;color:var(--mut);margin-top:4px;font-size:11px}
+  .sug{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sug button{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;color:var(--mut)}
+  .sug button:hover{color:var(--ink);border-color:var(--acc)}
+  .typing{color:var(--mut);font-style:italic}
+  #fab{position:fixed;right:20px;bottom:20px;z-index:15;border-radius:99px;padding:11px 18px}
+
+  /* login */
+  #login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .lbox{width:min(900px,100%);display:grid;grid-template-columns:1.1fr 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+  @media(max-width:760px){.lbox{grid-template-columns:1fr}.lhero{display:none}}
+  .lhero{padding:34px;background:linear-gradient(135deg,#e4f4f1,#f4f8fb)}
+  .lhero h1{font-size:28px;margin:10px 0}.lhero li{margin:8px 0;color:var(--mut)}
+  .lform{padding:34px;display:flex;flex-direction:column;gap:10px}.lform input{width:100%}
+
+  /* toasts + dialog */
+  #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .toast{background:var(--panel2);border:1px solid var(--line);padding:9px 16px;border-radius:10px;box-shadow:0 8px 30px rgba(16,24,40,.18);max-width:min(560px,90vw)}
+  .toast.ok{border-color:var(--ok)}.toast.bad{border-color:var(--bad)}
+  dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(460px,92vw)}
+  dialog::backdrop{background:rgba(16,24,40,.45)}dialog h2{margin:0 0 8px}
+
+  @media(max-width:900px){#app{grid-template-columns:1fr}#nav1,#nav2{display:flex;flex-wrap:wrap;gap:4px}.brand{padding:8px 10px}#side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;overflow-x:auto}#side .foot,.grp{display:none}#main.dock{margin-right:0}#dock{width:100%}.brow{grid-template-columns:90px 1fr 90px}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="lbox">
+    <div class="lhero">
+      <div class="brand">SETU<span>FORGE</span></div>
+      <h1>Operations control room</h1>
+      <div class="mut">Trace a tariff disruption to orders, find the cheapest valid recovery plan, and decide with a human approval.</div>
+      <ul>
+        <li>Numbers come from code, not from the assistant</li>
+        <li>Roles are enforced by the server from your verified login</li>
+        <li>Every decision is recorded in the audit trail</li>
+      </ul>
+    </div>
+    <div class="lform">
+      <h2 style="margin:0">Sign in</h2>
+      <div class="mut" id="demohint">Demo accounts (local mode): analyst / approver / viewer @setuforge.demo, password <code>&lt;role&gt;-demo</code>.</div>
+      <input id="email" placeholder="email" autocomplete="username" value="analyst@setuforge.demo">
+      <input id="pw" type="password" placeholder="password" autocomplete="current-password" value="analyst-demo">
+      <div class="row"><button class="btn p" id="go">Sign in</button><span id="lerr" class="bad"></span></div>
+      <div class="row qa-row"><span class="legend">Quick fill:</span><button class="btn qa" data-r="analyst">analyst</button><button class="btn qa" data-r="approver">approver</button><button class="btn qa" data-r="viewer">viewer</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <aside id="side">
+    <div class="brand">SETU<span>FORGE</span></div>
+    <div class="eyebrow grp">Workspace</div>
+    <div id="nav1"></div>
+    <div class="eyebrow grp">Control</div>
+    <div id="nav2"></div>
+    <div class="foot"><span id="clock"></span></div>
+  </aside>
+  <div id="main">
+    <div class="top">
+      <div class="grow"><div class="eyebrow" id="crumb">Operations control room</div><h1 id="title">Overview</h1><div class="mut" id="sub"></div></div>
+      <div class="badges" id="badges"></div>
+      <div class="row"><span class="avatar" id="av"></span><div><div id="who"></div><span class="role" id="rolechip"></span></div><button class="btn" id="logout">Sign out</button></div>
+    </div>
+    <div id="view"></div>
+  </div>
+  <aside id="dock">
+    <div class="row"><h2 style="margin:0" class="grow">Operations assistant</h2><span class="badge" id="chatmode"></span><button class="btn" id="dockx" title="Close">✕</button></div>
+    <div class="legend" style="margin-top:4px">It explains and proposes. It cannot approve, reserve stock or notify.</div>
+    <div id="log"></div>
+    <div class="sug" id="sug"></div>
+    <div class="row"><input id="msg" class="grow" placeholder="Ask about orders, plans, suppliers…"><button class="btn p" id="send">Send</button></div>
+  </aside>
+  <button class="btn p" id="fab">✦ Assistant</button>
+</div>
+
+<div id="toasts"></div>
+<dialog id="dlg"><h2 id="dt"></h2><div id="db" class="mut"></div><textarea id="di" class="hide" rows="3" style="width:100%;margin-top:10px" placeholder="Reason (recorded in the audit trail)"></textarea>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" id="dno">Cancel</button><button class="btn p" id="dyes">Confirm</button></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+let TOKEN=localStorage.getItem('sf_token'),ME=null,CFG={},TAB=localStorage.getItem('sf_tab')||'overview';
+const RANK={viewer:0,analyst:1,approver:2},can=r=>(RANK[ME&&ME.role]??-1)>=RANK[r];
+const fmt=n=>n==null?'–':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const st=s=>`<span class="st ${esc(s)}">${esc(String(s).replace(/_/g,' '))}</span>`;
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+async function api(path,opt={}){const r=await fetch(path,{method:opt.method||'GET',headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:opt.body?JSON.stringify(opt.body):undefined});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===401&&TOKEN){logout();}
+  if(!r.ok){const e=new Error((j&&(j.detail?.error||j.detail))||r.statusText);e.status=r.status;e.body=j;throw e}return j}
+function toast(msg,kind=''){const t=document.createElement('div');t.className='toast '+kind;t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),kind==='bad'?7000:3500)}
+function ask({title,body,input,okText='Confirm',danger}){return new Promise(res=>{const d=$('#dlg');$('#dt').textContent=title;$('#db').innerHTML=body||'';const i=$('#di');i.classList.toggle('hide',!input);i.value='';
+  const y=$('#dyes');y.textContent=okText;y.className='btn '+(danger?'d':'p');const done=v=>{d.close();res(v)};y.onclick=()=>done(input?i.value:true);$('#dno').onclick=()=>done(null);d.oncancel=()=>res(null);d.showModal()})}
+
+/* ---------- boot / auth ---------- */
+async function config(){CFG=await fetch('/api/config').then(r=>r.json());
+  $('#chatmode').textContent=CFG.assistant_mode==='LLM'?'LLM':'Offline router';$('#clock').textContent='Business clock '+CFG.business_clock.slice(0,16).replace('T',' ');
+  if(CFG.auth_mode==='supabase'){document.querySelectorAll('.qa-row').forEach(b=>b.classList.add('hide'));$('#demohint').textContent='Sign in with your Supabase account.';
+    if($('#email').value.endsWith('@setuforge.demo')){$('#email').value='';$('#pw').value=''}}}
+async function login(email,pw){$('#lerr').textContent='';try{const r=await api('/api/login',{method:'POST',body:{email,password:pw}});TOKEN=r.access_token;localStorage.setItem('sf_token',TOKEN);await boot()}catch(e){$('#lerr').textContent='Sign-in failed. Check the email and password.'}}
+function logout(){TOKEN=null;ME=null;localStorage.removeItem('sf_token');$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+const NAV1=[['overview','⌂','Overview'],['incident','◆','Incident room'],['plans','▤','Plans & decision'],['offers','⇄','Supplier offers']];
+const NAV2=[['notif','✉','Notifications & evidence'],['audit','☰','Audit trail & cost']];
+const TITLES={overview:['Overview','Operations control room'],incident:['Incident room','Tariff impact on open orders'],plans:['Plans & decision','Propose, review and approve'],offers:['Supplier offers','Affected components at the Pune plant'],notif:['Notifications & evidence','Decision delivery and user-reported evidence'],audit:['Audit trail & cost','Who did what, and what the assistant cost']};
+function drawNav(badge){const b=(a)=>a.map(([k,i,l])=>`<button class="nav ${k===TAB?'on':''}" data-t="${k}"><i>${i}</i>${l}${k==='plans'&&badge?`<span class="cnt">${badge}</span>`:''}</button>`).join('');
+  $('#nav1').innerHTML=b(NAV1);$('#nav2').innerHTML=b(NAV2);document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>go(n.dataset.t))}
+function go(t){TAB=t;localStorage.setItem('sf_tab',t);render()}
+async function boot(){await config();try{ME=await api('/api/me')}catch(e){return logout()}
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');
+  $('#who').textContent=ME.id;$('#av').textContent=(ME.id||'?')[0];$('#rolechip').textContent=ME.role;
+  const live=CFG.db_mode!=='LOCAL_SQLITE';
+  $('#badges').innerHTML=`<span class="badge ${live?'live':'fix'}"><span class="dot ${live?'':'fix'}"></span>${live?'Live Supabase':'Local SQLite'}</span><span class="badge">Auth: ${esc(CFG.auth_mode)}</span>
+   <span class="badge ${CFG.notify_mode==='LIVE'?'live':'fix'}">Email: ${esc(CFG.notify_mode)}</span><span class="badge ${CFG.assistant_mode==='LLM'?'live':'fix'}">Assistant: ${CFG.assistant_mode==='LLM'?'LLM':'router'}</span>`;
+  if(!$('#sug').children.length)$('#sug').innerHTML=['Which orders are affected?','Create the cheapest recovery plan','What if S02 were unavailable?','Avoid S01 in this proposal','Why was this plan rejected?'].map(s=>`<button>${esc(s)}</button>`).join('');
+  document.querySelectorAll('#sug button').forEach(b=>b.onclick=()=>{$('#msg').value=b.textContent;send()});
+  if($('#log').children.length===0)say('a','Hello. Ask me about the incident, orders, suppliers or plans. I explain and propose; a human approver decides.');
+  if(innerWidth>1350)openDock(true);render()}
+function openDock(o){$('#dock').classList.toggle('open',o);$('#main').classList.toggle('dock',o&&innerWidth>900);$('#fab').classList.toggle('hide',o)}
+
+/* ---------- workflow stepper ---------- */
+function stepper(plans,notifs){const latest=(plans||[]).find(p=>p.status!=='SUPERSEDED')||(plans||[])[0];let s=1;
+  if(latest){s=latest.status==='APPROVED'?4:2;if(latest.status==='PROPOSED')s=3}
+  const n=(notifs||[]).find(x=>latest&&x.plan_id===latest.plan_id);if(latest&&latest.status==='APPROVED')s=n&&n.status==='ACCEPTED'?5:4;
+  const L=[['Understand','Trace impact'],['Propose','Cheapest valid plan'],['Review','Checks and limit'],['Approve','Human decision'],['Notify','Provider accepted']];
+  return `<div class="steps">${L.map(([a,b],i)=>`<div class="step ${i+1<s?'done':i+1===s?'now':''}"><b>${a}</b><small>${b}</small></div>`).join('')}</div>`}
+const bars=(rows,max,cls)=>rows.map(([l,v,t])=>`<div class="brow"><span>${esc(l)}</span><div class="bar ${typeof cls==='function'?cls(v):cls||''}"><i style="width:${max?Math.max(2,Math.min(100,v/max*100)):0}%"></i></div><span class="v">${esc(t??fmt(v))}</span></div>`).join('');
+
+/* ---------- views ---------- */
+async function render(){const [t,s]=TITLES[TAB];$('#title').textContent=t;$('#crumb').textContent=s==='Operations control room'?s:'Operations control room';$('#sub').textContent=s==='Operations control room'?'Tariff disruption: trace, plan, decide':s;
+  drawNav();const v=$('#view');v.innerHTML='<div class="card mut">Loading…</div>';
+  try{v.innerHTML=await VIEWS[TAB]()}catch(e){v.innerHTML=`<div class="card bad">${esc(e.message)}</div>`}bind()}
+
+const VIEWS={
+async overview(){const [d,ps,ns,tr]=await Promise.all([api('/api/incident'),api('/api/plans'),api('/api/notifications'),api('/api/trace?limit=6')]);
+  const i=d.impact,p=i.policy,live=ps.find(x=>x.status!=='SUPERSEDED')||ps[0],stt=live?live.status:'NOT_PLANNED',short=sum(i.shortages),gross=sum(i.gross_demand);
+  const pend=ps.filter(x=>x.status==='PROPOSED').length;drawNav(pend||'');
+  return `<div class="kpis">
+   <div class="kpi"><span class="l">Open orders exposed</span><b>${i.open_orders}</b><small>${i.components.join(', ')} · ${esc(i.products.join(', '))}</small></div>
+   <div class="kpi"><span class="l">Shortage to cover</span><b class="${short?'bad':'ok'}">${fmt(short)} pcs</b><small>of ${fmt(gross)} gross demand</small></div>
+   <div class="kpi"><span class="l">Plans</span><b>${ps.length}</b><small>${pend?pend+' awaiting a decision':'none awaiting a decision'}</small></div>
+   <div class="kpi"><span class="l">Your role</span><b style="font-size:24px;text-transform:capitalize">${esc(ME.role)}</b><small>Verified by the server</small></div></div>
+  <div class="banner"><div class="grow"><div class="eyebrow">Priority incident</div><b>${esc(d.event.event_id)} · ${esc(d.event.title)}</b><div class="mut">${p.rate*100}% on ${esc(p.origin_country)}→${esc(p.destination_country)} HS ${esc(p.hs_code)} from ${esc(d.event.effective_from)}</div></div>
+   ${st(stt)}<button class="btn p" data-go="incident">Open incident</button><button class="btn" data-go="plans">${live?'Go to plans':'Create a plan'}</button></div>
+  ${stepper(ps,ns)}
+  <div class="cols"><div class="card"><h2>Shortage by component</h2><p class="legend">After usable stock and timely inbound.</p>
+     ${bars(Object.entries(i.shortages).map(([k,q])=>[k,q,fmt(q)+' of '+fmt(i.gross_demand[k])]),Math.max(...Object.values(i.gross_demand),1),'bad')}</div>
+   <div class="card"><h2>Control posture</h2><table>
+     <tr><td class="mut">Authentication</td><td class="n"><b class="ok">Verified</b> (${esc(CFG.auth_mode)})</td></tr>
+     <tr><td class="mut">Evidence source</td><td class="n"><b>${CFG.db_mode==='LOCAL_SQLITE'?'Local SQLite':'Supabase Postgres'}</b></td></tr>
+     <tr><td class="mut">Approval</td><td class="n"><b>Human approver only</b></td></tr>
+     <tr><td class="mut">Assistant can write plans?</td><td class="n"><b>Propose only, never approve</b></td></tr>
+     <tr><td class="mut">Email provider</td><td class="n"><b>${esc(CFG.notify_provider)}</b> (${esc(CFG.notify_mode)})</td></tr></table></div></div>
+  <div class="card"><h2>Recent activity</h2><div class="tw"><table><tr><th>Time</th><th>Actor</th><th>Action</th><th>Outcome</th></tr>
+   ${tr.map(x=>`<tr><td>${esc((x.ts||'').slice(0,19).replace('T',' '))}</td><td>${esc(x.actor_id)}</td><td>${esc(x.kind)} · ${esc(x.name)}</td><td>${st(x.outcome)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No activity yet</td></tr>'}</table></div></div>`},
+
+async incident(){const d=await api('/api/incident'),i=d.impact,p=i.policy;
+  const rows=d.coverage.map(r=>`<tr><td>${r.order_id}</td><td>${r.customer_id}</td><td>${r.component_id}</td><td class="n">${fmt(r.need)}</td><td>${r.due}</td><td>${r.deadline}</td><td class="n">${fmt(r.covered_by_existing)}</td><td class="n ${r.shortfall?'bad':'ok'}">${fmt(r.shortfall)}</td></tr>`).join('');
+  const pools=Object.entries(d.supplier_pools).map(([s,c])=>`<tr><td>${s}</td><td class="n">${fmt(c.spare)}</td><td>${(c.as_of||'').slice(0,10)}</td><td>${c.stale?'<span class="st BLOCKED">STALE</span>':'<span class="st OK">fresh</span>'}</td><td class="n">${fmt(d.reserved[s]||0)}</td></tr>`).join('');
+  return `<div class="card"><h2>${esc(d.event.title)}</h2><div class="mut">${d.event.event_id} · announced ${d.event.announced_at} · effective ${d.event.effective_from} · source ${d.source_document.doc_id} (${d.source_document.source_type})</div></div>
+  <div class="kpis"><div class="kpi"><span class="l">Tariff</span><b>${p.rate*100}%</b><small>${p.origin_country}→${p.destination_country} HS ${p.hs_code}</small></div>
+   <div class="kpi"><span class="l">Affected components</span><b style="font-size:22px">${i.components.join(', ')}</b></div><div class="kpi"><span class="l">Open orders exposed</span><b>${i.open_orders}</b></div>
+   ${Object.entries(i.shortages).map(([k,q])=>`<div class="kpi"><span class="l">Shortage ${k}</span><b class="${q?'bad':'ok'}">${fmt(q)}</b><small>of ${fmt(i.gross_demand[k])} gross</small></div>`).join('')}</div>
+  <p class="legend">Shortage = gross demand − free stock (on-hand − reserved − quarantine) − confirmed inbound arriving by each order's production deadline. Data version <code>${d.snapshot_version}</code>.</p>
+  <div class="card"><div class="row"><h2 class="grow">Affected order lines</h2><input id="flt" placeholder="Filter orders, customers, components…" size="30"></div><div class="tw"><table id="ot"><tr><th>Order</th><th>Customer</th><th>Comp.</th><th class="n">Need</th><th>Due</th><th>Prod. deadline</th><th class="n">Covered by stock/inbound</th><th class="n">Shortfall</th></tr>${rows}</table></div></div>
+  <div class="card"><h2>Supplier capacity pools</h2><div class="tw"><table><tr><th>Supplier</th><th class="n">Available pieces</th><th>Evidence as of</th><th>Freshness</th><th class="n">Reserved by approved plans</th></tr>${pools}</table></div></div>`},
+
+async plans(){const [ps,ns]=await Promise.all([api('/api/plans'),api('/api/notifications')]);drawNav(ps.filter(x=>x.status==='PROPOSED').length||'');
+  const card=p=>{const v=p.validation,ok=v.checks.filter(c=>c.ok),bad=v.checks.filter(c=>!c.ok),lim=v.authority_limit,ex=v.extra_cost_vs_pre_event,pct=lim?ex/lim*100:0,gc=pct>100?'bad':pct>80?'warn':'ok';
+   const mx=Math.max(v.total_cost,v.baselines.pre_event,v.baselines.disruption,1),unc=sum(v.uncovered),acts=p.status==='PROPOSED';
+   return `<div class="card" data-id="${p.plan_id}" data-v="${p.version}"><div class="row"><h2 style="margin:0">Plan v${p.version}</h2>${st(p.status)}<span class="badge">${esc(p.planner)} ${esc(v.planner_status||'')}</span><span class="mut">${esc(p.source)} · by ${esc(p.created_by)} · ${esc((p.created_at||'').slice(0,19).replace('T',' '))}</span></div>
+   <div class="kpis" style="margin:12px 0"><div class="kpi"><span class="l">Plan cost</span><b>₹${fmt(v.total_cost)}</b></div><div class="kpi"><span class="l">Extra vs pre-event</span><b class="${pct>100?'bad':''}">₹${fmt(ex)}</b><small>limit ₹${fmt(lim)}</small></div>
+    <div class="kpi"><span class="l">Savings vs disruption</span><b>₹${fmt(v.savings_vs_disruption)}</b></div><div class="kpi"><span class="l">Uncovered</span><b class="${unc?'bad':'ok'}" title="${esc(JSON.stringify(v.uncovered))}">${fmt(unc)} pcs</b><small>overbuy ${v.overbuy_pieces} pcs</small></div></div>
+   ${unc?`<div class="card" style="border-color:var(--bad);padding:10px 14px"><b class="bad">Partial cover.</b> ${esc(JSON.stringify(v.uncovered))} pieces remain uncovered, so the lower cost is not a saving.</div>`:''}
+   <div class="gauge"><div class="top2"><span>Authority limit used</span><span class="${gc}">${Math.round(pct)}% · ₹${fmt(ex)} of ₹${fmt(lim)}</span></div><div class="bar ${gc}"><i style="width:${Math.min(100,pct)}%"></i></div></div>
+   <h3>Cost compared</h3>${bars([['Pre-event baseline',v.baselines.pre_event,'₹'+fmt(v.baselines.pre_event)],['This plan',v.total_cost,'₹'+fmt(v.total_cost)],['Disruption baseline',v.baselines.disruption,'₹'+fmt(v.baselines.disruption)]],mx)}
+   <h3>Purchases</h3><div class="tw"><table><tr><th>Offer</th><th>Supplier</th><th>Comp.</th><th class="n">Qty</th><th>Import</th><th>Arrives</th><th class="n">Landed ₹/pc</th><th class="n">Tariff</th><th class="n">Line cost ₹</th></tr>
+   ${v.lines.map(l=>`<tr><td>${l.offer_id}</td><td>${l.supplier_id}</td><td>${l.component_id}</td><td class="n">${fmt(l.qty)}</td><td>${l.import_date}</td><td>${l.arrival}</td><td class="n">${fmt(l.landed_inr)}</td><td class="n">${l.tariff_rate*100}%</td><td class="n">${fmt(l.line_cost)}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">No purchases proposed</td></tr>'}</table></div>
+   <h3>Checks (${ok.length} passed, ${bad.length} failed)</h3><div class="chips">${v.checks.map(c=>`<span class="chip ${c.ok?'ok':'bad'}" title="${esc(c.detail)} [${esc(c.source)}]">${c.ok?'✓':'✗'} ${esc(c.rule)}</span>`).join('')}</div>
+   ${bad.map(c=>`<div class="bad" style="margin-top:6px">✗ <b>${c.rule}</b> — ${esc(c.detail)} <span class="mut">[${esc(c.source)}]</span></div>`).join('')}
+   <details><summary>Details of passed checks</summary>${ok.map(c=>`<div class="ok">✓ ${c.rule} — ${esc(c.detail)}</div>`).join('')}</details>
+   ${(v.excluded_offers||[]).length?`<details><summary>${v.excluded_offers.length} offers excluded from planning</summary>${v.excluded_offers.map(e=>`<div class="mut">${e.offer_id}: ${e.reasons.map(r=>esc(r.rule+' – '+r.detail)).join('; ')}</div>`).join('')}</details>`:''}
+   ${p.reason?`<div class="warn">Reason: ${esc(p.reason)}</div>`:''}
+   <div class="row" style="margin-top:12px">${acts?`<button class="btn p act" data-a="approve" ${can('approver')?'':'disabled title="Only an approver can approve"'}>Approve</button>`:''}${['PROPOSED','PARTIAL','ESCALATE','NO_FEASIBLE_PLAN'].includes(p.status)?`<button class="btn d act" data-a="reject" ${can('approver')?'':'disabled title="Only an approver can reject"'}>Reject</button>`:''}
+   <span class="legend">Proposed ≠ approved ≠ purchased. Approval revalidates live stock and capacity, reserves supplier capacity once, and queues a notification as a separate step.</span></div><div class="res"></div></div>`};
+  return `${stepper(ps,ns)}<div class="card"><h2>Create a plan</h2><div class="row" style="margin-top:8px"><select id="meth"><option value="cp_sat">OR-Tools optimiser</option><option value="greedy">Cheapest-first heuristic</option></select>
+   <input id="exs" placeholder="exclude suppliers, e.g. S01,S02" size="28"><button class="btn p" id="prop" ${can('analyst')?'':'disabled title="Viewers cannot create plans"'}>Propose</button>
+   <button class="btn" id="bad" ${can('analyst')?'':'disabled'}>Demo: validate an invalid plan (6000 pcs from OF003)</button></div>
+   <div class="row" style="margin-top:10px"><span class="mut">Approver authority limit ₹</span><input id="lim" size="9" placeholder="600000"><button class="btn" id="setlim" ${can('approver')?'':'disabled title="Only an approver can change the limit"'}>Set limit</button></div></div>
+   ${ps.map(card).join('')||'<div class="card mut">No plans yet. Use Propose to create the first one.</div>'}`},
+
+async offers(){const o=await api('/api/offers');
+  return `<div class="card"><h2>Offers for affected components</h2><div class="tw"><table><tr><th>Offer</th><th>Supplier</th><th>Comp.</th><th>Mode</th><th class="n">Landed ₹/pc</th><th class="n">Tariff</th><th>Import → arrival</th><th class="n">MOQ / multiple</th><th class="n">Offer cap</th><th class="n">Supplier pool</th><th>Status</th></tr>
+  ${o.map(x=>`<tr><td>${x.offer_id}</td><td>${x.supplier_id}</td><td>${x.component_id}</td><td>${x.mode}</td><td class="n">${fmt(x.landed_inr)}</td><td class="n">${x.tariff_rate*100}%</td><td>${x.import_date} → ${x.arrival}</td><td class="n">${x.moq} / ${x.multiple}</td><td class="n">${fmt(x.offer_cap)}</td><td class="n">${fmt(x.supplier_pool_available)}</td><td>${x.blockers.map(b=>`<span class="chip bad" title="${esc(b.detail||'')}">${esc(b.rule)}</span>`).join(' ')||'<span class="chip ok">usable</span>'}</td></tr>`).join('')}</table></div></div>`},
+
+async notif(){const [n,c]=await Promise.all([api('/api/notifications'),api('/api/claims')]);
+  return `<div class="card"><h2>Notifications</h2><p class="legend">ACCEPTED means the provider accepted the request, not that it was delivered or read. Delivery needs a provider webhook.</p><div class="row"><button class="btn p" id="proc" ${can('analyst')?'':'disabled'}>Process / retry pending</button></div>
+  <div class="tw"><table><tr><th>Plan</th><th>Recipient alias</th><th>Status</th><th class="n">Attempts</th><th>Mode</th><th>Provider request</th><th>Last error</th></tr>${n.map(x=>`<tr><td>${x.plan_id}</td><td>${esc(x.recipient_alias)}</td><td>${st(x.status)}</td><td class="n">${x.attempts}</td><td>${esc(x.provider_mode||'')}</td><td>${esc(x.provider_request_id||'')}</td><td>${esc(x.last_error||'')}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">None</td></tr>'}</table></div></div>
+  <div class="card"><h2>User-reported evidence</h2><p class="legend">Constrains proposals immediately; confirmed supplier records are not modified.</p><div class="tw"><table><tr><th>Claim</th><th>Supplier</th><th>Status</th><th>Reported by</th><th>Text</th></tr>${c.map(x=>`<tr><td>${x.claim_id}</td><td>${x.supplier_id}</td><td>${st(x.status.slice(0,16))}</td><td>${esc(x.reported_by)}</td><td>${esc(x.text)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">None</td></tr>'}</table></div></div>`},
+
+async audit(){const [t,c]=await Promise.all([api('/api/trace?limit=60'),api('/api/costs')]);
+  const tot=c.model_usage.reduce((a,x)=>a+(x.calls||0),0);
+  return `<div class="kpis"><div class="kpi"><span class="l">Assistant calls</span><b>${fmt(tot)}</b></div><div class="kpi"><span class="l">Input tokens</span><b>${fmt(c.model_usage.reduce((a,x)=>a+(x.input_tokens||0),0))}</b></div><div class="kpi"><span class="l">Output tokens</span><b>${fmt(c.model_usage.reduce((a,x)=>a+(x.output_tokens||0),0))}</b></div></div>
+  <div class="cols"><div class="card"><h2>Model usage</h2><div class="tw"><table><tr><th>Mode</th><th>Model</th><th class="n">Calls</th><th class="n">In</th><th class="n">Out</th><th class="n">Avg ms</th></tr>${c.model_usage.map(x=>`<tr><td>${esc(x.mode)}</td><td>${esc(x.model)}</td><td class="n">${fmt(x.calls)}</td><td class="n">${fmt(x.input_tokens)}</td><td class="n">${fmt(x.output_tokens)}</td><td class="n">${fmt(Math.round(x.avg_latency_ms))}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">No calls yet</td></tr>'}</table></div></div>
+   <div class="card"><h2>Tool and action counts</h2><div class="tw"><table><tr><th>Kind</th><th>Name</th><th>Outcome</th><th class="n">Count</th></tr>${c.tool_calls.map(x=>`<tr><td>${esc(x.kind)}</td><td>${esc(x.name)}</td><td>${st(x.outcome)}</td><td class="n">${x.n}</td></tr>`).join('')}</table></div></div></div>
+  <div class="card"><h2>Audit trail (latest 60)</h2><div class="tw"><table><tr><th>Time</th><th>Actor</th><th>Kind</th><th>Name</th><th>Outcome</th></tr>${t.map(x=>`<tr><td>${esc((x.ts||'').slice(0,19).replace('T',' '))}</td><td>${esc(x.actor_id)}</td><td>${esc(x.kind)}</td><td>${esc(x.name)}</td><td>${st(x.outcome)}</td></tr>`).join('')}</table></div></div>`}
+};
+
+/* ---------- actions ---------- */
+function bind(){
+  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const f=$('#flt');if(f)f.oninput=()=>document.querySelectorAll('#ot tr:not(:first-child)').forEach(r=>r.classList.toggle('hide',!r.textContent.toLowerCase().includes(f.value.toLowerCase())));
+  const run=async(btn,fn)=>{btn.disabled=true;try{await fn()}catch(e){toast(e.message,'bad')}finally{btn.disabled=false}};
+  on('#prop',function(){run(this,async()=>{await api('/api/plans',{method:'POST',body:{method:$('#meth').value,exclude_suppliers:$('#exs').value.split(',').map(s=>s.trim()).filter(Boolean)}});toast('Plan proposed. Review it below.','ok');render()})});
+  on('#bad',function(){run(this,async()=>{await api('/api/plans/evaluate',{method:'POST',body:{allocations:[{offer_id:'OF003',quantity_pieces:6000}]}});toast('Invalid plan evaluated and recorded as rejected.');render()})});
+  on('#setlim',function(){run(this,async()=>{await api('/api/settings/authority_limit',{method:'PUT',body:{value:Number($('#lim').value)}});toast('Authority limit updated.','ok')})});
+  on('#proc',function(){run(this,async()=>{const r=await api('/api/notifications/process',{method:'POST'});toast('Notification queue processed.','ok');render()})});
+  document.querySelectorAll('.act').forEach(b=>b.onclick=async()=>{const c=b.closest('.card'),id=c.dataset.id,res=c.querySelector('.res');res.innerHTML='';
+    try{if(b.dataset.a==='approve'){
+        const kp=[...c.querySelectorAll('.kpi b')].map(x=>x.textContent);
+        if(!await ask({title:'Approve this plan?',body:`Plan cost <b>${kp[0]}</b>, extra vs pre-event <b>${kp[1]}</b>.<br><br>The server revalidates live stock and capacity, reserves supplier capacity once, and queues a notification. This cannot be undone from the UI.`,okText:'Approve'}))return;
+        const r=await api(`/api/plans/${id}/approve`,{method:'POST',body:{plan_version:Number(c.dataset.v),idempotency_key:'ui-'+id}});
+        toast('Plan approved. Notification queued.','ok');res.innerHTML=`<div class="ok" style="margin-top:8px">Approved. Reservations: ${esc(JSON.stringify(r.reservations||{}))}. ${esc(r.note||'')} Notification: ${esc(r.notification?.status||'queued')}.</div>`}
+      else{const why=await ask({title:'Reject this plan?',body:'The reason is recorded in the audit trail.',input:true,okText:'Reject',danger:true});if(why===null)return;
+        await api(`/api/plans/${id}/reject`,{method:'POST',body:{reason:why}});toast('Plan rejected.','ok')}
+      setTimeout(render,900)}
+    catch(e){const d=e.body?.detail;const m=typeof d==='object'?(d.error+' — '+(d.reason||d.detail||'')):e.message;res.innerHTML=`<div class="bad" style="margin-top:8px">Blocked (${e.status}): ${esc(m)}</div>`;toast('Blocked: '+m,'bad')}});
+}
+function say(who,html,meta){const log=$('#log');log.insertAdjacentHTML('beforeend',`<div class="m ${who}">${html}${meta?`<small>${meta}</small>`:''}</div>`);log.scrollTop=1e9}
+async function send(){const m=$('#msg').value.trim();if(!m)return;$('#msg').value='';say('u',esc(m));
+  say('a','<span class="typing">Thinking…</span>');const tmp=$('#log').lastElementChild;$('#send').disabled=true;
+  try{const r=await api('/api/chat',{method:'POST',body:{message:m}});tmp.remove();say('a',esc(r.reply),`${r.mode} · ${esc(r.model)} · tools: ${esc(r.tool_calls.join(', ')||'none')} · ${r.latency_ms} ms`);render()}
+  catch(e){tmp.remove();say('a','<span class="bad">'+esc(e.message)+'</span>')}finally{$('#send').disabled=false}}
+$('#send').onclick=send;$('#msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});$('#go').onclick=()=>login($('#email').value,$('#pw').value);
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+$('#logout').onclick=logout;$('#fab').onclick=()=>openDock(true);$('#dockx').onclick=()=>openDock(false);
+document.querySelectorAll('.qa').forEach(b=>b.onclick=()=>{const r=b.dataset.r;$('#email').value=r+'@setuforge.demo';$('#pw').value=r+'-demo'});
+config();if(TOKEN)boot();
+</script>
+</body>
+</html>
